@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Tỏ tình 💖</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      height:100vh;
+      background: radial-gradient(ellipse at center, #0d0d2b, #000);
+      overflow:hidden;
+      position:relative;
+      font-family: "Segoe UI", sans-serif;
+      color: white;
+    }
+
+    /* Nút bắt đầu */
+    #startScreen {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 20;
+    }
+    #startBtn {
+      font-size: 1.5em;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 12px;
+      background: #ff4d6d;
+      color: white;
+      cursor: pointer;
+    }
+
+    /* Hộp câu hỏi */
+    #questionBox {
+      display:none;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 10;
+    }
+    #question {
+      font-size: 2em;
+      margin-bottom: 20px;
+    }
+    button {
+      font-size: 1.2em;
+      padding: 10px 20px;
+      margin: 10px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    #yesBtn { background: #ff4d6d; color: white; }
+    #yesBtn:hover { background: #ff1a4d; }
+    #noBtn { background: #444; color: white; }
+    #noBtn:hover { background: #666; }
+
+    /* Nút chơi lại */
+    #replayBtn {
+      display:none;
+      position: fixed;
+      bottom: 10px; right: 10px;
+      font-size: 0.9em;
+      padding: 6px 12px;
+      background: #ff4d6d;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      z-index: 30;
+    }
+
+    /* Tim & icon bay */
+    .floating {
+      position:absolute;
+      bottom:-10vh;
+      opacity:0;
+      animation: floatUp linear forwards;
+      white-space:nowrap;
+      user-select:none;
+      pointer-events:none;
+    }
+    @keyframes floatUp {
+      0%   { transform:translateY(0); opacity:0; }
+      10%  { opacity:1; }
+      90%  { opacity:1; }
+      100% { transform:translateY(-120vh); opacity:0; }
+    }
+    .colorful { animation: colorChange 2s infinite; }
+    @keyframes colorChange {
+      0% { color: #ff4d6d; }
+      25% { color: #ff80bf; }
+      50% { color: #ffccff; }
+      75% { color: #ff6699; }
+      100% { color: #ff4d6d; }
+    }
+
+    /* Pháo hoa */
+    .firework {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: white;
+      animation: explode 1s ease-out forwards;
+    }
+    @keyframes explode {
+      from { transform: scale(1); opacity:1; }
+      to { transform: scale(10); opacity:0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="container"></div>
+
+  <!-- Màn hình bắt đầu -->
+  <div id="startScreen">
+    <button id="startBtn">👉 Bắt đầu 💖</button>
+  </div>
+
+  <!-- Hộp câu hỏi -->
+  <div id="questionBox">
+    <div id="question">Cậu có thích tớ không? 🥰</div>
+    <button id="yesBtn">Có 💕</button>
+    <button id="noBtn">Không 😝</button>
+  </div>
+
+  <!-- Nút chơi lại -->
+  <button id="replayBtn">🔄 Chơi lại</button>
+
+  <!-- Nhạc -->
+  <audio id="bgMusic" loop>
+    <source src="nhaclove.mp3.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const container = document.getElementById("container");
+    const startScreen = document.getElementById("startScreen");
+    const startBtn = document.getElementById("startBtn");
+    const questionBox = document.getElementById("questionBox");
+    const question = document.getElementById("question");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const replayBtn = document.getElementById("replayBtn");
+    const bgMusic = document.getElementById("bgMusic");
+
+    const hearts = ["❤","💖","💕","💗","❤️","💓","💞"];
+    const icons  = ["🐻","🍓","🌸","🐧","✨","🐰","🐱"];
+
+    let noCount = 0;
+    let interval;
+
+    // tạo tim/icon bay
+    function createFloating() {
+      const el = document.createElement("div");
+      el.className = "floating";
+
+      if (Math.random() < 0.8) {
+        el.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+        if (Math.random() < 0.2) el.classList.add("colorful");
+      } else {
+        el.textContent = icons[Math.floor(Math.random()*icons.length)];
+      }
+
+      const size = Math.floor(Math.random()*25) + 20;
+      el.style.fontSize = size + "px";
+      el.style.left = Math.random()*100 + "vw";
+      const duration = Math.random()*5 + 5;
+      el.style.animationDuration = duration + "s";
+
+      container.appendChild(el);
+      setTimeout(()=> el.remove(), duration*1000);
+    }
+
+    // bắt đầu
+    startBtn.addEventListener("click", ()=>{
+      startScreen.style.display = "none";
+      questionBox.style.display = "block";
+      bgMusic.play();
+      interval = setInterval(createFloating, 100); // nhiều tim hơn
+    });
+
+    // xử lý bấm Có
+    yesBtn.addEventListener("click", ()=>{
+      question.innerHTML = "Yêu cậu nhiều lắm 😘💖";
+      yesBtn.style.display = "none";
+      noBtn.style.display = "none";
+      replayBtn.style.display = "block";
+
+      for (let i=0; i<40; i++) {
+        const fw = document.createElement("div");
+        fw.className = "firework";
+        fw.style.left = Math.random()*100 + "vw";
+        fw.style.top = Math.random()*100 + "vh";
+        container.appendChild(fw);
+        setTimeout(()=> fw.remove(), 1000);
+      }
+    });
+
+    // xử lý bấm Không
+    noBtn.addEventListener("click", ()=>{
+      noCount++;
+      if (noCount === 1) question.innerHTML = "Cậu hãy suy nghĩ lại nha 🤔";
+      else if (noCount === 2) question.innerHTML = "Chắc là cậu nhấn nhầm rồi 😳";
+      else if (noCount === 3) question.innerHTML = "Không được bấm không nữa 😤";
+      else {
+        noBtn.style.position = "absolute";
+        noBtn.style.left = Math.random()*80 + "vw";
+        noBtn.style.top = Math.random()*80 + "vh";
+      }
+    });
+
+    // chơi lại
+    replayBtn.addEventListener("click", ()=>{
+      location.reload();
+    });
+  </script>
+</body>
+</html>
